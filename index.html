@@ -5,117 +5,350 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Woningzoeker van Hugo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#f5f3ee;--kaart:#fff;--inkt:#1d2b24;--zacht:#6b7269;--lijn:#e3e0d8;--accent:#1f6f4a;--nieuw:#b4491f}
-@media (prefers-color-scheme:dark){:root{--bg:#141a17;--kaart:#1d2521;--inkt:#e9ede9;--zacht:#9aa39c;--lijn:#2c3731;--accent:#5fbf8f;--nieuw:#f0915f}}
+:root{
+  --bg:#f6f1e7;--vlak:#fffdf8;--inkt:#1b211c;--zacht:#667066;--lijn:#e4dccb;
+  --groen:#1f5f43;--groen-zacht:#e3efe7;--nieuw:#c2502a;--goud:#b97a06;--goud-vlak:#fdf3d7;--goud-rand:#e9b949;
+  --schaduw:0 1px 2px rgba(40,34,20,.06),0 8px 24px rgba(40,34,20,.07);
+  --kop:"Fraunces",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#131712;--vlak:#1c221c;--inkt:#ecefe8;--zacht:#9aa59a;--lijn:#2d362d;
+  --groen:#6cc79a;--groen-zacht:#1f2e25;--nieuw:#f08a63;--goud:#f0c04f;--goud-vlak:#2c2612;--goud-rand:#8a6a17;
+  --schaduw:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--inkt);font:16px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
-h1{font-size:28px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--zacht);margin:0 0 22px;font-size:15px}
-.balk{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:20px}
-.balk label{font-size:14px;color:var(--zacht);display:flex;gap:6px;align-items:center}
-select{font:inherit;font-size:14px;color:var(--inkt);background:var(--kaart);border:1px solid var(--lijn);border-radius:8px;padding:7px 10px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--inkt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 80px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--groen)}
+:focus-visible{outline:3px solid var(--groen);outline-offset:2px;border-radius:6px}
+
+/* kop */
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--zacht);margin:0 0 10px}
+h1{font-family:var(--kop);font-weight:700;font-size:clamp(34px,6vw,56px);line-height:1.04;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.intro{font-size:18px;color:var(--zacht);margin:0 0 28px;max-width:60ch}
+h2{font-family:var(--kop);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 4px}
+.sectiekop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:44px 0 16px}
+.sectiekop p{margin:0;color:var(--zacht);font-size:15px}
+
+/* tellers / snelkeuze */
+.tellers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.teller{background:var(--vlak);border:1px solid var(--lijn);border-radius:14px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;transition:border-color .15s,transform .15s}
+.teller:hover{border-color:var(--groen);transform:translateY(-1px)}
+.teller[aria-pressed="true"]{border-color:var(--groen);box-shadow:inset 0 0 0 1px var(--groen)}
+.teller b{font-family:var(--kop);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.teller span{font-size:13px;color:var(--zacht)}
+.teller.t-super b{color:var(--goud)} .teller.t-nieuw b{color:var(--nieuw)} .teller.t-voorkeur b{color:var(--groen)}
+@media (max-width:640px){.tellers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* kaart */
+#kaart{height:420px;border:1px solid var(--lijn);border-radius:16px;background:var(--lijn);z-index:0}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--zacht);margin:10px 0 0}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.punt{border:2px solid #fff;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.5);background:#7b857b}
+.punt.vk{background:#1f5f43}.punt.sp{background:#e2a30f}
+.leaflet-popup-content{margin:10px 12px;font:14px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#1b211c}
+.leaflet-popup-content img{display:block;width:210px;height:130px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+.leaflet-popup-content a{color:#1f5f43;font-weight:600}
+
+/* balk boven de lijst */
+.balk{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 16px}
+.balk label{font-size:14px;color:var(--zacht);display:flex;gap:8px;align-items:center}
+select{font:inherit;font-size:14px;color:var(--inkt);background:var(--vlak);border:1px solid var(--lijn);border-radius:10px;padding:8px 12px}
 .aantal{margin-left:auto;font-size:14px;color:var(--zacht);font-variant-numeric:tabular-nums}
-.rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-.kaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
-.kaart:hover,.kaart:focus-visible{border-color:var(--accent);outline:none}
-.foto{aspect-ratio:16/10;background:var(--lijn);position:relative;overflow:hidden}
-.foto img{display:block;width:100%;height:100%;object-fit:cover}
-.label{position:absolute;top:10px;left:10px;background:var(--nieuw);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
-.tekst{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
-.prijs{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.prijs small{font-size:13px;font-weight:400;color:var(--zacht)}
-.titel{font-size:15px;overflow-wrap:anywhere}
-.ken{font-size:13px;color:var(--zacht)}
-.knop{margin-top:auto;padding-top:10px;color:var(--accent);font-weight:600;font-size:14px}
-.leeg{padding:40px 0;color:var(--zacht)}
-#kaart{height:440px;border:1px solid var(--lijn);border-radius:12px;margin-bottom:8px;background:var(--lijn)}
-.kaartnoot{font-size:13px;color:var(--zacht);margin:0 0 20px}
-.plek{font-size:14px;font-weight:600}
-.voorkeur{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;align-self:flex-start}
-.kaart.actief{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.punt{background:var(--accent);border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.45)}
-.punt.vk{background:var(--nieuw)}
-.leaflet-popup-content{margin:10px 12px;font:14px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-.leaflet-popup-content img{display:block;width:200px;height:120px;object-fit:cover;border-radius:6px;margin-bottom:6px}
-.leaflet-popup-content a{color:#1f6f4a;font-weight:600}
+
+/* woningkaarten */
+.rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.woning{background:var(--vlak);border:1px solid var(--lijn);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--schaduw);min-width:0}
+.woning.super{border-color:var(--goud-rand);box-shadow:0 0 0 2px var(--goud-rand),var(--schaduw)}
+.woning.actief{box-shadow:0 0 0 3px var(--groen),var(--schaduw)}
+.beeld{position:relative;aspect-ratio:3/2;background:var(--lijn);overflow:hidden}
+.beeld img{display:block;width:100%;height:100%;object-fit:cover}
+.beeld .geen{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--zacht)}
+.labels{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.label{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.l-super{background:#e2a30f;color:#2a1d00}.l-nieuw{background:#c2502a}.l-voorkeur{background:#1f5f43}
+.blader{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1b211c;font-size:18px;line-height:1;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.blader.l{left:10px}.blader.r{right:10px}
+.teller-foto{position:absolute;right:12px;bottom:10px;background:rgba(20,24,20,.75);color:#fff;font-size:12px;padding:3px 9px;border-radius:99px;font-variant-numeric:tabular-nums}
+.tekst{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.prijsregel{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.prijs{font-family:var(--kop);font-weight:700;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.prijs small{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:13px;font-weight:400;color:var(--zacht)}
+.m2{font-size:15px;font-weight:600;white-space:nowrap}
+.titel{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.plek{font-size:14px;color:var(--zacht);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--lijn);color:var(--inkt);white-space:nowrap}
+.chip.goed{background:var(--groen-zacht);border-color:transparent;color:var(--groen);font-weight:600}
+.omschr{font-size:14px;color:var(--zacht);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.waarom{font-size:13px;background:var(--goud-vlak);border:1px solid var(--goud-rand);border-radius:10px;padding:8px 10px;color:var(--inkt)}
+.waarom b{color:var(--goud)}
+.acties{margin-top:auto;padding-top:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--groen);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:11px 18px;border-radius:10px;border:0}
+@media (prefers-color-scheme:dark){.knop{color:#0f1a13}}
+.knop.rustig{background:transparent;color:var(--groen);border:1px solid var(--lijn)}
+.link{background:none;border:0;padding:0;color:var(--groen);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.leeg{padding:36px 0;color:var(--zacht)}
+
+/* aparte weergave "nieuw" */
+.terug{display:inline-flex;align-items:center;gap:8px;background:var(--vlak);border:1px solid var(--lijn);border-radius:99px;padding:9px 16px;font-size:14px;font-weight:600;margin:0 0 26px}
+.onder{margin-top:36px;display:flex;justify-content:center}
+[hidden]{display:none!important}
+
+/* pop-up */
+dialog{border:0;border-radius:22px;padding:0;background:var(--vlak);color:var(--inkt);width:min(480px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(24,28,22,.55);backdrop-filter:blur(3px)}
+.pop{padding:28px 26px 24px}
+.pop h2{font-size:30px;margin:0 0 6px}
+.pop p{margin:0 0 16px;color:var(--zacht)}
+.pop ul{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px}
+.pop li{display:flex;gap:12px;align-items:center;min-width:0}
+.pop li img,.pop li .ph{width:64px;height:48px;border-radius:8px;object-fit:cover;background:var(--lijn);flex:none}
+.pop li div{min-width:0}
+.pop li b{display:block;font-variant-numeric:tabular-nums}
+.pop li span{display:block;font-size:13px;color:var(--zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop .ster{color:var(--goud);font-weight:700;display:inline}
+.pop .rij{display:flex;flex-wrap:wrap;gap:10px}
+.pop .knop{flex:1 1 160px}
+@media (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:op .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes op{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+}
 </style>
 </head>
 <body>
+
+<dialog id="pop" aria-labelledby="pop-kop">
+  <div class="pop">
+    <p class="eyebrow">Hey Amigo!</p>
+    <h2 id="pop-kop"></h2>
+    <p id="pop-sub"></p>
+    <ul id="pop-lijst"></ul>
+    <div class="rij">
+      <button class="knop" id="pop-bekijk" autofocus>Bekijken</button>
+      <button class="knop rustig" id="pop-later">Naar het overzicht</button>
+    </div>
+  </div>
+</dialog>
+
 <main>
-<h1>Hoi Hugo, dit staat er nu te huur</h1>
-<p class="sub"><span id="telling"></span> Bijgewerkt op 17 december om 13:14. Filter: tot €1100 per maand, vanaf 10 m².</p>
-<div class="balk">
- <label>Sorteer <select id="sorteer"><option value="nieuw">Nieuwste eerst</option><option value="prijs">Laagste huur</option><option value="m2">Grootste oppervlakte</option></select></label>
- <label>Type <select id="type"><option value="">Alle</option></select></label>
- <label>Bron <select id="bron"><option value="">Alle</option></select></label>
- <label><input type="checkbox" id="nieuw"> Alleen nieuw</label>
- <span class="aantal" id="aantal"></span>
-</div>
-<div id="kaart" aria-label="Kaart met de woningen"></div>
-<p class="kaartnoot" id="kaartnoot"></p>
-<div class="rooster" id="rooster"></div>
+  <!-- weergave 1: alleen de nieuwe woningen -->
+  <section id="v-nieuw" hidden>
+    <button class="terug" data-naar="overzicht">← Naar het hele overzicht</button>
+    <p class="eyebrow">Nieuw sinds je vorige bezoek</p>
+    <h1 id="nieuw-kop"></h1>
+    <p class="intro" id="nieuw-intro"></p>
+    <div class="rooster" id="nieuw-rooster"></div>
+    <div class="onder"><button class="knop" data-naar="overzicht">Naar het hele overzicht</button></div>
+  </section>
+
+  <!-- weergave 2: het overzicht -->
+  <section id="v-overzicht">
+    <p class="eyebrow">Woningzoeker · bijgewerkt 17 december om 13:54</p>
+    <h1>Hey Amigo, dit staat er nu te huur</h1>
+    <p class="intro" id="intro"></p>
+
+    <div class="tellers" role="group" aria-label="Snel kiezen">
+      <button class="teller" data-keuze="alles" aria-pressed="true"><b id="n-alles">0</b><span>in totaal</span></button>
+      <button class="teller t-super" data-keuze="super" aria-pressed="false"><b id="n-super">0</b><span>supermatch</span></button>
+      <button class="teller t-nieuw" data-keuze="nieuw" aria-pressed="false"><b id="n-nieuw">0</b><span>nieuw voor jou</span></button>
+      <button class="teller t-voorkeur" data-keuze="voorkeur" aria-pressed="false"><b id="n-voorkeur">0</b><span>in voorkeursgebied</span></button>
+    </div>
+
+    <div id="super-blok" hidden>
+      <div class="sectiekop"><h2>Supermatches</h2><p>Alles klopt: Binnenstad of binnen 1,0 km van het centrum, tot €1000, minimaal 25 m².</p></div>
+      <div class="rooster" id="super-rooster"></div>
+    </div>
+
+    <div class="sectiekop"><h2>Op de kaart</h2><p id="kaartnoot"></p></div>
+    <div id="kaart" aria-label="Kaart met de woningen"></div>
+    <p class="legenda"><span><i style="background:#e2a30f"></i>Supermatch</span><span><i style="background:#1f5f43"></i>Voorkeursgebied</span><span><i style="background:#7b857b"></i>Overig</span><span>De plek is bij benadering: het midden van de straat of postcode.</span></p>
+
+    <div class="sectiekop"><h2 id="lijst-kop">Alle woningen</h2><p>Je wensen: studio&#x27;s, tot €1100 per maand, vanaf 10 m², onbepaalde tijd of minimaal 24 maanden, zonder Overvecht en Kanaleneiland.</p></div>
+    <div class="balk">
+      <label>Sorteer <select id="sorteer"><option value="beste">Beste eerst</option><option value="nieuw">Nieuwste eerst</option><option value="prijs">Laagste huur</option><option value="m2">Grootste oppervlakte</option><option value="afstand">Dichtst bij centrum</option></select></label>
+      <label>Site <select id="bron"><option value="">Alle</option></select></label>
+      <span class="aantal" id="aantal"></span>
+    </div>
+    <div class="rooster" id="rooster"></div>
+  </section>
 </main>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const WONINGEN = [{"id": "kamernet:2421109", "bron": "Kamernet", "titel": "Studio Burgemeester Reigerstraat, Utrecht", "url": "https://kamernet.nl/huren/studio-utrecht/burgemeester-reigerstraat/studio-2421109", "huur": 1000, "m2": 24, "type": "studio", "plaats": "Utrecht", "straat": "Burgemeester Reigerstraat", "foto": "https://resources.kamernet.nl/image/2c662586-14b5-42f0-b457-9f29a692918b", "beschikbaar_per": "2026-11-25", "fotos": ["https://resources.kamernet.nl/image/451413c7-500f-4c58-a5e4-f48c6453ff4d", "https://resources.kamernet.nl/image/be1c667a-6aee-4ff2-ba9a-33dd54a89920", "https://resources.kamernet.nl/image/9d4ab5d1-ae69-477b-a8e1-a1cde7fc0d4d"], "omschrijving": "Nette studio per direct beschikbaar nabij Wilhelminapark! Deze ruime studio ligt in de populaire wijk Utrecht-Oost nabij het Wilhelminapark op loopafstand van de gezellige binnenstad van Utrecht. Deze woonruimte van ca. 24m2 is gelegen op de 1e verdieping en is bestemd voor max. 2 studenten (ook PhD). Alle winkels voor de dagelijkse boodschappen, OV verbindingen en Stations zijn op loopstand aanwezig. De studio is voorzien van:Ruime woonkamer of slaapkamerGedeelde keukenruimteBadkamer voorzien van douche, toilet en vaste wastafelGedeelde hal De totale huurprijs van de woonruimte bedraagt € 115", "lat": 52.089785, "lng": 5.134929, "wijk": "Oost", "buurt": "Oudwijk", "afstand_km": 0.9, "contract": "onbepaald", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true}, {"id": "huurportaal:p4faf85", "bron": "Huurportaal", "titel": "Studio Appartement Surface Area: 68m2", "url": "https://huurportaal.nl/listings/studio-appartement-surface-area-68m2-p4faf85", "huur": 865, "m2": 68, "type": "studio", "plaats": "Utrecht", "straat": "Van Bijnkershoeklaan 94", "foto": "https://huurstunt.nl/rental-images-resize/52e85d84-8e3d-41e3-9555-d4788db96f52/01a2654c-35e9-7087-b5aa-be87018c7b89/01a2654c-35e9-7ca3-b5aa-be87027d321a.webp", "beschikbaar_per": "", "fotos": ["https://www.huurstunt.nl/rental-images-resize/visit/52e85d84-8e3d-41e3-9555-d4788db96f52/01a2654c-35e9-7087-b5aa-be87018c7b89/01a2654c-35e9-7d0e-b5aa-be8702cc57c6.webp"], "omschrijving": "**English below**PLEASE NOTE! This is a senior residence. De Bijnkershoek is a residential complex with 80 independent service apartments, specially designed for seniors who wish to continue living independently, with amenities within easy reach. The comple... For more information see", "lat": 52.078526, "lng": 5.0978741, "wijk": "Zuidwest", "buurt": "Transwijk-Noord", "afstand_km": 2.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T12:17:11", "voorkeur": false}, {"id": "directwonen:525409", "bron": "DirectWonen", "titel": "Studio Oudegracht, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/oudegracht/studio-525409", "huur": 1000, "m2": 32, "type": "studio", "plaats": "Utrecht", "straat": "Oudegracht", "foto": "https://resources.directwonen.nl/image/04a4c7fb-7b6d-4dd3-a327-0aea06ff80f3", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": 52.08971101, "lng": 5.12110288, "wijk": "Binnenstad", "buurt": "Domplein, Neude, Janskerkhof", "afstand_km": 0.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true}, {"id": "directwonen:525407", "bron": "DirectWonen", "titel": "Studio B. Reigerstraat, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/burgemeester-reigerstraat/studio-525407", "huur": 1000, "m2": 24, "type": "studio", "plaats": "Utrecht", "straat": "B. Reigerstraat", "foto": "https://resources.directwonen.nl/image/7ce017a7-922c-4440-8203-00114324aa8d", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": 52.08957396, "lng": 5.13550577, "wijk": "Oost", "buurt": "Oudwijk", "afstand_km": 1.0, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true}, {"id": "directwonen:525074", "bron": "DirectWonen", "titel": "Studio Oudkerkhof, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/oudkerkhof/studio-525074", "huur": 985, "m2": 40, "type": "studio", "plaats": "Utrecht", "straat": "Oudkerkhof", "foto": "https://resources.directwonen.nl/image/90f094c2-4c40-40ac-a9c0-1cb0104e8aa6", "beschikbaar_per": "2027-01-01", "fotos": [], "omschrijving": "", "lat": 52.09179323, "lng": 5.12099212, "wijk": "Binnenstad", "buurt": "Domplein, Neude, Janskerkhof", "afstand_km": 0.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true}, {"id": "directwonen:525010", "bron": "DirectWonen", "titel": "Studio Koekoekstraat, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/koekoekstraat/studio-525010", "huur": 892, "m2": 20, "type": "studio", "plaats": "Utrecht", "straat": "Koekoekstraat", "foto": "https://resources.directwonen.nl/image/c22eea10-d226-4645-867c-a3b17a010858", "beschikbaar_per": "2027-01-08", "fotos": [], "omschrijving": "", "lat": 52.09867234, "lng": 5.11950255, "wijk": "Noordoost", "buurt": "Vogelenbuurt", "afstand_km": 0.9, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true}, {"id": "huurzone:1064584", "bron": "Huurzone", "titel": "Studio in Utrecht", "url": "https://www.huurzone.nl/huurwoningen/utrecht/utrecht/1064584", "huur": 900, "m2": 17, "type": "studio", "plaats": "Utrecht", "straat": "", "foto": "https://cdn.huurzone.nl/rentals/1064584/medium/f5aePX3NlK6V9sh9QMJFnREMCRr45IJ3ZiwT2S9K.jpg", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": null, "lng": null, "wijk": "", "buurt": "", "afstand_km": null, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T12:17:11", "voorkeur": false}, {"id": "huurzone:1664306", "bron": "Huurzone", "titel": "Studio in Utrecht", "url": "https://www.huurzone.nl/huurwoningen/utrecht/utrecht/1664306", "huur": 989, "m2": 16, "type": "studio", "plaats": "Utrecht", "straat": "", "foto": "", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": null, "lng": null, "wijk": "", "buurt": "", "afstand_km": null, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": false}];
-const NU = new Date("2026-12-17T13:14:55");
+const WONINGEN = [{"id": "kamernet:2421109", "bron": "Kamernet", "titel": "Studio Burgemeester Reigerstraat, Utrecht", "url": "https://kamernet.nl/huren/studio-utrecht/burgemeester-reigerstraat/studio-2421109", "huur": 1000, "m2": 24, "type": "studio", "plaats": "Utrecht", "straat": "Burgemeester Reigerstraat", "foto": "https://resources.kamernet.nl/image/2c662586-14b5-42f0-b457-9f29a692918b", "beschikbaar_per": "2026-11-25", "fotos": ["https://resources.kamernet.nl/image/451413c7-500f-4c58-a5e4-f48c6453ff4d", "https://resources.kamernet.nl/image/be1c667a-6aee-4ff2-ba9a-33dd54a89920", "https://resources.kamernet.nl/image/9d4ab5d1-ae69-477b-a8e1-a1cde7fc0d4d"], "omschrijving": "Nette studio per direct beschikbaar nabij Wilhelminapark! Deze ruime studio ligt in de populaire wijk Utrecht-Oost nabij het Wilhelminapark op loopafstand van de gezellige binnenstad van Utrecht. Deze woonruimte van ca. 24m2 is gelegen op de 1e verdieping en is bestemd voor max. 2 studenten (ook PhD). Alle winkels voor de dagelijkse boodschappen, OV verbindingen en Stations zijn op loopstand aanwezig. De studio is voorzien van:Ruime woonkamer of slaapkamerGedeelde keukenruimteBadkamer voorzien van douche, toilet en vaste wastafelGedeelde hal De totale huurprijs van de woonruimte bedraagt € 115", "lat": 52.089785, "lng": 5.134929, "wijk": "Oost", "buurt": "Oudwijk", "afstand_km": 0.9, "contract": "onbepaald", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": false, "super_reden": ""}, {"id": "huurportaal:p4faf85", "bron": "Huurportaal", "titel": "Studio Appartement Surface Area: 68m2", "url": "https://huurportaal.nl/listings/studio-appartement-surface-area-68m2-p4faf85", "huur": 865, "m2": 68, "type": "studio", "plaats": "Utrecht", "straat": "Van Bijnkershoeklaan 94", "foto": "https://huurstunt.nl/rental-images-resize/52e85d84-8e3d-41e3-9555-d4788db96f52/01a2654c-35e9-7087-b5aa-be87018c7b89/01a2654c-35e9-7ca3-b5aa-be87027d321a.webp", "beschikbaar_per": "", "fotos": ["https://www.huurstunt.nl/rental-images-resize/visit/52e85d84-8e3d-41e3-9555-d4788db96f52/01a2654c-35e9-7087-b5aa-be87018c7b89/01a2654c-35e9-7d0e-b5aa-be8702cc57c6.webp"], "omschrijving": "**English below**PLEASE NOTE! This is a senior residence. De Bijnkershoek is a residential complex with 80 independent service apartments, specially designed for seniors who wish to continue living independently, with amenities within easy reach. The comple... For more information see", "lat": 52.078526, "lng": 5.0978741, "wijk": "Zuidwest", "buurt": "Transwijk-Noord", "afstand_km": 2.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T12:17:11", "voorkeur": false, "super": false, "super_reden": ""}, {"id": "directwonen:525409", "bron": "DirectWonen", "titel": "Studio Oudegracht, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/oudegracht/studio-525409", "huur": 1000, "m2": 32, "type": "studio", "plaats": "Utrecht", "straat": "Oudegracht", "foto": "https://resources.directwonen.nl/image/04a4c7fb-7b6d-4dd3-a327-0aea06ff80f3", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": 52.08971101, "lng": 5.12110288, "wijk": "Binnenstad", "buurt": "Domplein, Neude, Janskerkhof", "afstand_km": 0.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": true, "super_reden": "Binnenstad · €1000 (tot €1000) · 32 m² (minimaal 25)"}, {"id": "directwonen:525407", "bron": "DirectWonen", "titel": "Studio B. Reigerstraat, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/burgemeester-reigerstraat/studio-525407", "huur": 1000, "m2": 24, "type": "studio", "plaats": "Utrecht", "straat": "B. Reigerstraat", "foto": "https://resources.directwonen.nl/image/7ce017a7-922c-4440-8203-00114324aa8d", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": 52.08957396, "lng": 5.13550577, "wijk": "Oost", "buurt": "Oudwijk", "afstand_km": 1.0, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": false, "super_reden": ""}, {"id": "directwonen:525074", "bron": "DirectWonen", "titel": "Studio Oudkerkhof, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/oudkerkhof/studio-525074", "huur": 985, "m2": 40, "type": "studio", "plaats": "Utrecht", "straat": "Oudkerkhof", "foto": "https://resources.directwonen.nl/image/90f094c2-4c40-40ac-a9c0-1cb0104e8aa6", "beschikbaar_per": "2027-01-01", "fotos": [], "omschrijving": "", "lat": 52.09179323, "lng": 5.12099212, "wijk": "Binnenstad", "buurt": "Domplein, Neude, Janskerkhof", "afstand_km": 0.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": true, "super_reden": "Binnenstad · €985 (tot €1000) · 40 m² (minimaal 25)"}, {"id": "directwonen:525010", "bron": "DirectWonen", "titel": "Studio Koekoekstraat, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/koekoekstraat/studio-525010", "huur": 892, "m2": 20, "type": "studio", "plaats": "Utrecht", "straat": "Koekoekstraat", "foto": "https://resources.directwonen.nl/image/c22eea10-d226-4645-867c-a3b17a010858", "beschikbaar_per": "2027-01-08", "fotos": [], "omschrijving": "", "lat": 52.09867234, "lng": 5.11950255, "wijk": "Noordoost", "buurt": "Vogelenbuurt", "afstand_km": 0.9, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": false, "super_reden": ""}, {"id": "huurzone:1064584", "bron": "Huurzone", "titel": "Studio in Utrecht", "url": "https://www.huurzone.nl/huurwoningen/utrecht/utrecht/1064584", "huur": 900, "m2": 17, "type": "studio", "plaats": "Utrecht", "straat": "", "foto": "https://cdn.huurzone.nl/rentals/1064584/medium/f5aePX3NlK6V9sh9QMJFnREMCRr45IJ3ZiwT2S9K.jpg", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": null, "lng": null, "wijk": "", "buurt": "", "afstand_km": null, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T12:17:11", "voorkeur": false, "super": false, "super_reden": ""}, {"id": "huurzone:1664306", "bron": "Huurzone", "titel": "Studio in Utrecht", "url": "https://www.huurzone.nl/huurwoningen/utrecht/utrecht/1664306", "huur": 989, "m2": 16, "type": "studio", "plaats": "Utrecht", "straat": "", "foto": "", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": null, "lng": null, "wijk": "", "buurt": "", "afstand_km": null, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": false, "super": false, "super_reden": ""}];
+const NU = new Date("2026-12-17T13:54:00");
 const el = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const veiligeUrl = u => /^https?:\/\//.test(u || "") ? u : "#";
-function vul(id, veld){ [...new Set(WONINGEN.map(w => w[veld]))].sort().forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v.charAt(0).toUpperCase() + v.slice(1); el(id).append(o); }); }
-vul("type","type"); vul("bron","bron");
-const isNieuw = w => (NU - new Date(w.eerst)) < 24*3600*1000;
-const aantalNieuw = WONINGEN.filter(isNieuw).length;
-el("telling").textContent = WONINGEN.length + " woningen in " + "Utrecht" + (aantalNieuw ? ", waarvan " + aantalNieuw + " nieuw in de laatste 24 uur." : ".");
-if (new URLSearchParams(location.search).get("nieuw") && aantalNieuw) el("nieuw").checked = true;
-let kaart = null, laag = null;
-if (window.L) {
-  kaart = L.map("kaart", {scrollWheelZoom:false}).setView([52.0907, 5.1214], 12);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const veilig = u => /^https?:\/\//.test(u || "") ? u : "#";
+const euro = n => "€" + Number(n).toLocaleString("nl-NL");
+const km = w => w.afstand_km != null ? String(w.afstand_km).replace(".", ",") + " km van het centrum" : "";
+const meervoud = (n, een, meer) => n + " " + (n === 1 ? een : meer);
+// afbeeldingen van Kamernet op een passend formaat opvragen (andere sites kunnen dat niet)
+const maat = (u, b, h) => { const m = /^(https:\/\/resources\.kamernet\.nl\/image\/[0-9a-f-]{36})/.exec(u || ""); return m ? m[1] + "/resize/" + b + "-" + h : (u || ""); };
+const fotosVan = w => [w.foto, ...(w.fotos || [])].filter(Boolean);
+
+// --- wat is nieuw voor deze bezoeker? (onthouden in de browser) -----------
+const SLEUTEL = "woningzoeker-gezien";
+let gezien = null;
+try { gezien = JSON.parse(localStorage.getItem(SLEUTEL) || "null"); } catch (e) {}
+const isNieuw = Array.isArray(gezien)
+  ? (w => !gezien.includes(w.id))
+  : (w => (NU - new Date(w.eerst)) < 48 * 3600 * 1000);   // eerste bezoek: alles van de laatste 2 dagen
+const NIEUW = new Set(WONINGEN.filter(isNieuw).map(w => w.id));
+function markeerGezien(){ try { localStorage.setItem(SLEUTEL, JSON.stringify(WONINGEN.map(w => w.id))); } catch (e) {} }
+
+const rang = w => (w.super ? 0 : w.voorkeur ? 1 : 2);
+const sorteerders = {
+  beste:(a,b)=>rang(a)-rang(b)||a.huur-b.huur,
+  nieuw:(a,b)=>b.eerst.localeCompare(a.eerst)||a.huur-b.huur,
+  prijs:(a,b)=>a.huur-b.huur,
+  m2:(a,b)=>(b.m2||0)-(a.m2||0),
+  afstand:(a,b)=>(a.afstand_km??99)-(b.afstand_km??99),
+};
+
+// --- een woningkaart ------------------------------------------------------
+function kaartHtml(w){
+  const fotos = fotosVan(w);
+  const plek = [w.wijk, w.buurt].filter(Boolean).join(" · ");
+  const contract = w.contract === "onbepaald" ? "Onbepaalde tijd" : w.contract === "tijdelijk" ? (w.contract_maanden ? "Contract " + w.contract_maanden + " maanden" : "Tijdelijk contract") : "Contractduur onbekend";
+  const labels = [w.super ? '<span class="label l-super">★ Supermatch</span>' : "", NIEUW.has(w.id) ? '<span class="label l-nieuw">Nieuw</span>' : "", (!w.super && w.voorkeur) ? '<span class="label l-voorkeur">Voorkeursgebied</span>' : ""].join("");
+  const beeld = fotos.length
+    ? `<img src="${esc(encodeURI(veilig(maat(fotos[0], 800, 530))))}" alt="Foto van ${esc(w.titel)}" loading="lazy" referrerpolicy="no-referrer" data-i="0">`
+    : '<div class="geen">Geen foto bij deze advertentie</div>';
+  const blader = fotos.length > 1 ? `<button class="blader l" data-stap="-1" aria-label="Vorige foto">‹</button><button class="blader r" data-stap="1" aria-label="Volgende foto">›</button><span class="teller-foto">1 / ${fotos.length}</span>` : "";
+  const waarom = w.super ? `<div class="waarom"><b>★ Alles klopt:</b> ${esc(w.super_reden || "")}</div>` : "";
+  const opKaart = (w.lat && w.lng) ? `<button class="link" data-kaart="${esc(w.id)}">Toon op kaart</button>` : "";
+  return `<article class="woning${w.super ? " super" : ""}" data-id="${esc(w.id)}">
+    <div class="beeld">${beeld}<div class="labels">${labels}</div>${blader}</div>
+    <div class="tekst">
+      <div class="prijsregel"><div class="prijs">${euro(w.huur)} <small>per maand</small></div><div class="m2">${w.m2 ? w.m2 + " m²" : "m² onbekend"}</div></div>
+      <div class="titel">${esc(w.titel)}</div>
+      ${plek ? `<div class="plek">${esc(plek)}</div>` : ""}
+      <div class="chips">${km(w) ? `<span class="chip${w.voorkeur ? " goed" : ""}">${esc(km(w))}</span>` : ""}<span class="chip${w.contract === "onbepaald" ? " goed" : ""}">${esc(contract)}</span><span class="chip">via ${esc(w.bron)}</span></div>
+      ${waarom}
+      ${w.omschrijving ? `<div class="omschr">${esc(w.omschrijving)}</div>` : ""}
+      <div class="acties"><a class="knop" href="${esc(veilig(w.url))}" target="_blank" rel="noopener noreferrer">Bekijk en reageer</a>${opKaart}</div>
+    </div></article>`;
+}
+
+// foto's doorbladeren, "toon op kaart", wisselen van weergave, tellers (één luisteraar)
+document.addEventListener("click", e => {
+  const b = e.target.closest(".blader");
+  if (b) {
+    const art = b.closest(".woning"), w = WONINGEN.find(x => x.id === art.dataset.id), fotos = fotosVan(w), img = art.querySelector(".beeld img");
+    const i = (Number(img.dataset.i) + Number(b.dataset.stap) + fotos.length) % fotos.length;
+    img.dataset.i = i; img.src = encodeURI(veilig(maat(fotos[i], 800, 530)));
+    art.querySelector(".teller-foto").textContent = (i + 1) + " / " + fotos.length;
+    return;
+  }
+  const k = e.target.closest("[data-kaart]");
+  if (k) { toonOpKaart(k.dataset.kaart); return; }
+  const n = e.target.closest("[data-naar]");
+  if (n) { toon(n.dataset.naar); return; }
+  const t = e.target.closest(".teller");
+  if (t) { keuze = t.dataset.keuze; tekenOverzicht(); el("lijst-kop").scrollIntoView({block:"start"}); }
+});
+
+// --- kaart -----------------------------------------------------------------
+let kaart = null, laag = null; const markers = {};
+function maakKaart(){
+  if (!window.L || kaart) return;
+  kaart = L.map("kaart", {scrollWheelZoom:false}).setView([52.0907, 5.1214], 13);
   L.tileLayer("https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png", {minZoom:6, maxZoom:19, attribution:'Kaart: &copy; <a href="https://www.kadaster.nl">Kadaster</a> (PDOK)'}).addTo(kaart);
   laag = L.layerGroup().addTo(kaart);
-} else { el("kaart").style.display = "none"; }
+}
 function tekenKaart(lijst){
-  if (!kaart) return;
-  laag.clearLayers();
-  const metPlek = lijst.filter(w => w.lat && w.lng);
-  metPlek.forEach(w => {
-    const icoon = L.divIcon({className:"", html:`<div class="punt${w.voorkeur ? " vk" : ""}" style="width:18px;height:18px"></div>`, iconSize:[18,18], iconAnchor:[9,9]});
-    const foto = w.foto ? `<img src="${esc(encodeURI(veiligeUrl(w.foto)))}" alt="" referrerpolicy="no-referrer">` : "";
-    L.marker([w.lat, w.lng], {icon:icoon, title:w.titel}).addTo(laag)
-      .bindPopup(`${foto}<b>€${w.huur.toLocaleString("nl-NL")}</b> · ${w.m2 ? w.m2+" m²" : "m² onbekend"}<br>${esc(w.wijk || w.titel)}<br><a href="${esc(veiligeUrl(w.url))}" target="_blank" rel="noopener noreferrer">Bekijk en reageer</a>`)
-      .on("click", () => { document.querySelectorAll(".kaart.actief").forEach(k => k.classList.remove("actief")); const k = document.getElementById("w-"+w.id); if (k) k.classList.add("actief"); });
+  if (!window.L) { el("kaart").hidden = true; return; }
+  maakKaart(); laag.clearLayers();
+  const met = lijst.filter(w => w.lat && w.lng);
+  met.slice().sort((a,b)=>rang(b)-rang(a)).forEach(w => {
+    const g = w.super ? 24 : 18;
+    const icoon = L.divIcon({className:"", html:`<div class="punt${w.super ? " sp" : w.voorkeur ? " vk" : ""}" style="width:${g}px;height:${g}px"></div>`, iconSize:[g,g], iconAnchor:[g/2,g/2]});
+    const f = fotosVan(w)[0];
+    markers[w.id] = L.marker([w.lat, w.lng], {icon:icoon, title:w.titel, zIndexOffset: w.super ? 500 : 0}).addTo(laag)
+      .bindPopup(`${f ? `<img src="${esc(encodeURI(veilig(maat(f, 420, 260))))}" alt="" referrerpolicy="no-referrer">` : ""}${w.super ? "<b>★ Supermatch</b><br>" : ""}<b>${euro(w.huur)}</b> · ${w.m2 ? w.m2 + " m²" : "m² onbekend"}<br>${esc(w.wijk || w.titel)}<br><a href="${esc(veilig(w.url))}" target="_blank" rel="noopener noreferrer">Bekijk en reageer</a>`)
+      .on("click", () => { document.querySelectorAll(".woning.actief").forEach(k => k.classList.remove("actief")); document.querySelectorAll(`.woning[data-id="${CSS.escape(w.id)}"]`).forEach(k => k.classList.add("actief")); });
   });
-  if (metPlek.length) kaart.fitBounds(L.latLngBounds(metPlek.map(w => [w.lat, w.lng])).pad(0.15), {maxZoom:14});
-  const zonder = lijst.length - metPlek.length;
-  el("kaartnoot").textContent = metPlek.length + " op de kaart" + (zonder ? ", " + zonder + " zonder bekende locatie (die staan wel in de lijst)" : "") + ". Oranje = voorkeursgebied. De plek is bij benadering: het midden van de straat of postcode.";
+  if (met.length) kaart.fitBounds(L.latLngBounds(met.map(w => [w.lat, w.lng])).pad(0.2), {maxZoom:15});
+  const zonder = lijst.length - met.length;
+  el("kaartnoot").textContent = met.length + " op de kaart" + (zonder ? ", " + zonder + " zonder bekende locatie (wel in de lijst)" : "") + ".";
+  setTimeout(() => kaart.invalidateSize(), 0);
 }
-function teken(){
-  const t = el("type").value, b = el("bron").value, s = el("sorteer").value;
-  const an = el("nieuw").checked;
-  let lijst = WONINGEN.filter(w => (!t || w.type === t) && (!b || w.bron === b) && (!an || isNieuw(w)));
-  const sorteer = {nieuw:(a,c)=>c.eerst.localeCompare(a.eerst)||a.huur-c.huur, prijs:(a,c)=>a.huur-c.huur, m2:(a,c)=>(c.m2||0)-(a.m2||0)}[s];
-  lijst.sort(sorteer);
-  el("aantal").textContent = lijst.length + (lijst.length === 1 ? " woning" : " woningen");
+function toonOpKaart(id){
+  toon("overzicht", true);
+  const m = markers[id]; if (!m) return;
+  el("kaart").scrollIntoView({block:"center"});
+  kaart.setView(m.getLatLng(), 15); m.openPopup();
+}
+
+// --- overzicht ---------------------------------------------------------------
+let keuze = "alles";
+const KEUZES = {alles:{f:()=>true,kop:"Alle woningen"}, super:{f:w=>w.super,kop:"Supermatches"}, nieuw:{f:w=>NIEUW.has(w.id),kop:"Nieuw voor jou"}, voorkeur:{f:w=>w.voorkeur,kop:"In het voorkeursgebied"}};
+[...new Set(WONINGEN.map(w => w.bron))].sort().forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; el("bron").append(o); });
+function tekenOverzicht(){
+  const supers = WONINGEN.filter(w => w.super).sort(sorteerders.prijs);
+  el("n-alles").textContent = WONINGEN.length; el("n-super").textContent = supers.length;
+  el("n-nieuw").textContent = NIEUW.size; el("n-voorkeur").textContent = WONINGEN.filter(w => w.voorkeur).length;
+  document.querySelectorAll(".teller").forEach(t => t.setAttribute("aria-pressed", String(t.dataset.keuze === keuze)));
+  el("intro").textContent = WONINGEN.length
+    ? meervoud(WONINGEN.length, "woning past", "woningen passen") + " nu bij je wensen in Utrecht" + (supers.length ? ", waarvan " + meervoud(supers.length, "supermatch", "supermatches") : "") + ". Tik op een teller om snel te kiezen."
+    : "Op dit moment staat er niets online dat bij je wensen past. Je krijgt een mail zodra dat verandert.";
+  el("super-blok").hidden = !(supers.length && keuze === "alles");
+  el("super-rooster").innerHTML = supers.map(kaartHtml).join("");
+  const b = el("bron").value;
+  const lijst = WONINGEN.filter(w => KEUZES[keuze].f(w) && (!b || w.bron === b)).sort(sorteerders[el("sorteer").value]);
+  el("lijst-kop").textContent = KEUZES[keuze].kop;
+  el("aantal").textContent = meervoud(lijst.length, "woning", "woningen");
+  el("rooster").innerHTML = lijst.map(kaartHtml).join("") || '<p class="leeg">Geen woningen met deze keuze.</p>';
   tekenKaart(lijst);
-  el("rooster").innerHTML = lijst.map(w => {
-    const nieuw = isNieuw(w);
-    const ken = [w.type.charAt(0).toUpperCase()+w.type.slice(1), w.m2 ? w.m2+" m²" : "m² onbekend", "via "+w.bron].join(" · ");
-    const foto = w.foto ? `<img src="${esc(encodeURI(veiligeUrl(w.foto)))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "";
-    const plek = [w.wijk, w.buurt].filter(Boolean).join(" · ");
-    const km = w.afstand_km != null ? String(w.afstand_km).replace(".", ",") + " km van het centrum" : "";
-    const contract = w.contract === "onbepaald" ? "Onbepaalde tijd" : w.contract === "tijdelijk" ? (w.contract_maanden ? "Contract " + w.contract_maanden + " maanden" : "Tijdelijk contract") : "Contractduur onbekend";
-    return `<a class="kaart" id="w-${esc(w.id)}" href="${esc(veiligeUrl(w.url))}" target="_blank" rel="noopener noreferrer">
-      <div class="foto">${foto}${nieuw ? '<span class="label">Nieuw</span>' : ""}</div>
-      <div class="tekst"><div class="prijs">€${w.huur.toLocaleString("nl-NL")} <small>per maand</small></div>
-      ${w.voorkeur ? '<span class="voorkeur">Voorkeursgebied</span>' : ""}<div class="titel">${esc(w.titel)}</div>${plek ? `<div class="plek">${esc(plek)}</div>` : ""}<div class="ken">${esc([km, contract].filter(Boolean).join(" · "))}</div><div class="ken">${esc(ken)}</div>
-      <div class="knop">Bekijk en reageer →</div></div></a>`;
-  }).join("") || '<p class="leeg">Geen woningen met deze keuze.</p>';
 }
-["sorteer","type","bron","nieuw"].forEach(id => el(id).addEventListener("change", teken));
-teken();
+["sorteer","bron"].forEach(id => el(id).addEventListener("change", tekenOverzicht));
+
+// --- weergave "nieuw" --------------------------------------------------------
+function tekenNieuw(){
+  const lijst = WONINGEN.filter(w => NIEUW.has(w.id)).sort(sorteerders.beste);
+  const supers = lijst.filter(w => w.super).length;
+  el("nieuw-kop").textContent = meervoud(lijst.length, "nieuwe plek", "nieuwe plekken");
+  el("nieuw-intro").textContent = (supers ? meervoud(supers, "supermatch", "supermatches") + " erbij. " : "") + "Beste eerst. Snel reageren helpt.";
+  el("nieuw-rooster").innerHTML = lijst.map(kaartHtml).join("");
+}
+function toon(naam, stil){
+  el("v-nieuw").hidden = naam !== "nieuw";
+  el("v-overzicht").hidden = naam !== "overzicht";
+  if (naam === "nieuw") { tekenNieuw(); markeerGezien(); }
+  else { tekenOverzicht(); }
+  if (!stil) window.scrollTo(0, 0);
+  if (location.hash !== "#" + naam) history.replaceState(null, "", location.pathname + location.search + "#" + naam);
+}
+
+// --- pop-up bij binnenkomst --------------------------------------------------
+function toonPop(){
+  const lijst = WONINGEN.filter(w => NIEUW.has(w.id)).sort(sorteerders.beste);
+  const supers = lijst.filter(w => w.super).length;
+  el("pop-kop").textContent = meervoud(lijst.length, "nieuwe plek gevonden", "nieuwe plekken gevonden");
+  el("pop-sub").innerHTML = supers ? `Waarvan <span class="ster">★ ${meervoud(supers, "supermatch", "supermatches")}</span>: alles klopt.` : "Dit is erbij gekomen sinds je vorige bezoek.";
+  const top = lijst.slice(0, 4);
+  el("pop-lijst").innerHTML = top.map(w => {
+    const f = fotosVan(w)[0];
+    return `<li>${f ? `<img src="${esc(encodeURI(veilig(maat(f, 200, 150))))}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<div><b>${w.super ? '<span class="ster">★ </span>' : ""}${euro(w.huur)} · ${w.m2 ? w.m2 + " m²" : "m² onbekend"}</b><span>${esc([w.wijk || w.titel, km(w)].filter(Boolean).join(" · "))}</span></div></li>`;
+  }).join("") + (lijst.length > top.length ? `<li><div><span>en nog ${lijst.length - top.length} andere</span></div></li>` : "");
+  const pop = el("pop");
+  el("pop-bekijk").onclick = () => { pop.close(); toon("nieuw"); };
+  el("pop-later").onclick = () => { pop.close(); };
+  if (pop.showModal) pop.showModal(); else toon("nieuw");
+}
+
+toon(location.hash === "#nieuw" && NIEUW.size ? "nieuw" : "overzicht", true);
+if (NIEUW.size && location.hash !== "#nieuw") toonPop();
+if (!Array.isArray(gezien) && !NIEUW.size) markeerGezien();
 </script>
 </body>
 </html>
