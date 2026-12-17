@@ -102,39 +102,85 @@ select{font:inherit;font-size:14px;color:var(--inkt);background:var(--vlak);bord
 .onder{margin-top:36px;display:flex;justify-content:center}
 [hidden]{display:none!important}
 
-/* pop-up */
-dialog{border:0;border-radius:22px;padding:0;background:var(--vlak);color:var(--inkt);width:min(480px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(24,28,22,.55);backdrop-filter:blur(3px)}
-.pop{padding:28px 26px 24px}
-.pop h2{font-size:30px;margin:0 0 6px}
-.pop p{margin:0 0 16px;color:var(--zacht)}
-.pop ul{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px}
-.pop li{display:flex;gap:12px;align-items:center;min-width:0}
-.pop li img,.pop li .ph{width:64px;height:48px;border-radius:8px;object-fit:cover;background:var(--lijn);flex:none}
-.pop li div{min-width:0}
-.pop li b{display:block;font-variant-numeric:tabular-nums}
-.pop li span{display:block;font-size:13px;color:var(--zacht);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pop .ster{color:var(--goud);font-weight:700;display:inline}
-.pop .rij{display:flex;flex-wrap:wrap;gap:10px}
-.pop .knop{flex:1 1 160px}
+/* pop-up met het kuiken */
+dialog{border:0;border-radius:26px;padding:0;background:var(--vlak);color:var(--inkt);width:min(440px,calc(100vw - 28px));box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:visible}
+dialog::backdrop{background:rgba(24,28,22,.6);backdrop-filter:blur(3px)}
+.pop{padding:22px 22px 20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.wolk{position:relative;width:100%;background:var(--bg);border:2px solid var(--inkt);border-radius:20px;padding:16px 18px 16px;min-height:132px;opacity:0;transform:scale(.6) translateY(30px);transform-origin:50% 100%;visibility:hidden}
+.wolk::after{content:"";position:absolute;left:50%;bottom:-11px;width:18px;height:18px;margin-left:-9px;background:var(--bg);border-right:2px solid var(--inkt);border-bottom:2px solid var(--inkt);transform:rotate(45deg)}
+.wolk.zichtbaar{opacity:1;transform:none;visibility:visible;transition:opacity .2s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.wolk p{margin:0 0 14px;font-family:var(--kop);font-weight:600;font-size:21px;line-height:1.25;color:var(--inkt);min-height:2.5em}
+.wolk .rij{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wolk .knop{padding:10px 16px}
+.nest{background:none;border:0;padding:0;margin:14px 0 0;width:210px;height:236px;-webkit-tap-highlight-color:transparent;position:relative}
+.nest::before{content:"";position:absolute;inset:8% 4% 10%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.38),rgba(255,210,63,0) 68%)}
+.nest svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.nest .heel,.nest .kuiken,.nest .dop,.nest .oog,.nest .vleugel{transform-box:fill-box}
+.nest .heel{transform-origin:50% 100%}
+.nest .kuiken{transform:translateY(22px) scale(.92);transform-origin:50% 100%;opacity:0}
+.nest.uit .kuiken{opacity:1}
+.nest:focus{outline:none}
+.nest .dop{transform-origin:50% 100%}
+.nest .oog{transform-origin:50% 50%}
+.nest .vleugel.l{transform-origin:100% 20%}.nest .vleugel.r{transform-origin:0% 20%}
+.tik{font-size:14px;font-weight:600;color:var(--zacht);margin:2px 0 0;min-height:1.5em}
+.nest.uit .dop{transform:translate(70px,-130px) rotate(65deg);opacity:0}
+.nest.uit .kuiken{transform:translateY(-52px)}
 @media (prefers-reduced-motion:no-preference){
   dialog[open]{animation:op .28s cubic-bezier(.2,.8,.2,1)}
   @keyframes op{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .nest:not(.uit) .heel{animation:wiebel 1.1s ease-in-out infinite}
+  @keyframes wiebel{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+  .nest.uit .dop{transition:transform .7s cubic-bezier(.2,.7,.3,1),opacity .5s .25s}
+  .nest.uit .kuiken{animation:spring .75s cubic-bezier(.3,1.6,.5,1) both,dein 2.4s ease-in-out .8s infinite}
+  @keyframes spring{0%{transform:translateY(22px) scale(.92)}55%{transform:translateY(-78px) scale(1.04,.97)}100%{transform:translateY(-52px)}}
+  @keyframes dein{0%,100%{transform:translateY(-52px)}50%{transform:translateY(-57px)}}
+  .nest.uit .oog{animation:knipper 4s 1.2s infinite}
+  @keyframes knipper{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .nest.uit .vleugel.l{animation:zwaai-l .5s ease-in-out .7s 4 alternate}
+  .nest.uit .vleugel.r{animation:zwaai-r .5s ease-in-out .7s 4 alternate}
+  @keyframes zwaai-l{to{transform:rotate(28deg)}} @keyframes zwaai-r{to{transform:rotate(-28deg)}}
+  .nest.hup .kuiken{animation:hup .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes hup{0%,100%{transform:translateY(-52px)}45%{transform:translateY(-84px) rotate(-5deg)}}
 }
+/* klein kuiken in de kop van het overzicht */
+.mascotte{float:right;background:none;border:0;padding:0;width:64px;height:64px;margin:-6px 0 0 12px;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.mascotte:hover{transform:translateY(-4px) rotate(-6deg)}
+.mascotte svg{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
 
-<dialog id="pop" aria-labelledby="pop-kop">
+<dialog id="pop" aria-labelledby="wolk-tekst">
   <div class="pop">
-    <p class="eyebrow">Hey Amigo!</p>
-    <h2 id="pop-kop"></h2>
-    <p id="pop-sub"></p>
-    <ul id="pop-lijst"></ul>
-    <div class="rij">
-      <button class="knop" id="pop-bekijk" autofocus>Bekijken</button>
-      <button class="knop rustig" id="pop-later">Naar het overzicht</button>
+    <div class="wolk" id="wolk">
+      <p id="wolk-tekst" aria-live="polite"></p>
+      <div class="rij">
+        <button class="knop" id="pop-bekijk">Bekijk de nieuwe plekken</button>
+        <button class="knop rustig" id="pop-later">Naar het overzicht</button>
+      </div>
     </div>
+    <button class="nest" id="nest" aria-label="Tik op het ei">
+      <svg viewBox="0 0 240 270" aria-hidden="true">
+        <ellipse cx="120" cy="260" rx="74" ry="8" fill="rgba(0,0,0,.13)"/>
+        <g class="heel">
+        <g class="kuiken">
+          <path d="M112 96 q-4 -16 6 -22 q0 10 6 12 q2 -12 12 -12 q-4 10 -2 22z" fill="#ffd23f" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse class="vleugel l" cx="64" cy="166" rx="15" ry="24" fill="#ffc21a" stroke="#7a4a12" stroke-width="3" transform="rotate(18 64 166)"/>
+          <ellipse class="vleugel r" cx="176" cy="166" rx="15" ry="24" fill="#ffc21a" stroke="#7a4a12" stroke-width="3" transform="rotate(-18 176 166)"/>
+          <circle cx="120" cy="152" r="58" fill="#ffd23f" stroke="#7a4a12" stroke-width="3"/>
+          <ellipse cx="88" cy="152" rx="11" ry="7" fill="#ff9aa2" opacity=".85"/><ellipse cx="152" cy="152" rx="11" ry="7" fill="#ff9aa2" opacity=".85"/>
+          <g class="oog"><circle cx="99" cy="134" r="7.5" fill="#2a1a0a"/><circle cx="101.5" cy="131.5" r="2.4" fill="#fff"/></g>
+          <g class="oog"><circle cx="141" cy="134" r="7.5" fill="#2a1a0a"/><circle cx="143.5" cy="131.5" r="2.4" fill="#fff"/></g>
+          <path d="M106 146 q14 -9 28 0 q-14 20 -28 0z" fill="#ff8c1a" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <g class="dop"><path d="M42 152 L62 138 L82 156 L102 136 L122 158 L142 138 L162 156 L182 138 L198 152 A78 98 0 0 0 42 152Z" fill="#fbe6cf" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/><path d="M78 96 q10 -18 30 -24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/></g>
+        <path d="M42 152 L62 138 L82 156 L102 136 L122 158 L142 138 L162 156 L182 138 L198 152 A78 98 0 1 1 42 152Z" fill="#fbe6cf" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M70 196 l14 12 l-6 14 M150 204 l12 -10 l10 10" fill="none" stroke="#7a4a12" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+        </g>
+      </svg>
+    </button>
+    <p class="tik" id="tik">Tik op het ei</p>
   </div>
 </dialog>
 
@@ -151,7 +197,17 @@ dialog::backdrop{background:rgba(24,28,22,.55);backdrop-filter:blur(3px)}
 
   <!-- weergave 2: het overzicht -->
   <section id="v-overzicht">
-    <p class="eyebrow">Woningzoeker · bijgewerkt 17 december om 13:54</p>
+    <button class="mascotte" id="mascotte" aria-label="Laat het kuiken iets zeggen"><svg viewBox="40 60 160 160" aria-hidden="true"><g class="kuiken">
+          <path d="M112 96 q-4 -16 6 -22 q0 10 6 12 q2 -12 12 -12 q-4 10 -2 22z" fill="#ffd23f" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse class="vleugel l" cx="64" cy="166" rx="15" ry="24" fill="#ffc21a" stroke="#7a4a12" stroke-width="3" transform="rotate(18 64 166)"/>
+          <ellipse class="vleugel r" cx="176" cy="166" rx="15" ry="24" fill="#ffc21a" stroke="#7a4a12" stroke-width="3" transform="rotate(-18 176 166)"/>
+          <circle cx="120" cy="152" r="58" fill="#ffd23f" stroke="#7a4a12" stroke-width="3"/>
+          <ellipse cx="88" cy="152" rx="11" ry="7" fill="#ff9aa2" opacity=".85"/><ellipse cx="152" cy="152" rx="11" ry="7" fill="#ff9aa2" opacity=".85"/>
+          <g class="oog"><circle cx="99" cy="134" r="7.5" fill="#2a1a0a"/><circle cx="101.5" cy="131.5" r="2.4" fill="#fff"/></g>
+          <g class="oog"><circle cx="141" cy="134" r="7.5" fill="#2a1a0a"/><circle cx="143.5" cy="131.5" r="2.4" fill="#fff"/></g>
+          <path d="M106 146 q14 -9 28 0 q-14 20 -28 0z" fill="#ff8c1a" stroke="#7a4a12" stroke-width="3" stroke-linejoin="round"/>
+        </g></svg></button>
+    <p class="eyebrow">Woningzoeker · bijgewerkt 17 december om 14:01</p>
     <h1>Hey Amigo, dit staat er nu te huur</h1>
     <p class="intro" id="intro"></p>
 
@@ -184,7 +240,7 @@ dialog::backdrop{background:rgba(24,28,22,.55);backdrop-filter:blur(3px)}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const WONINGEN = [{"id": "kamernet:2421109", "bron": "Kamernet", "titel": "Studio Burgemeester Reigerstraat, Utrecht", "url": "https://kamernet.nl/huren/studio-utrecht/burgemeester-reigerstraat/studio-2421109", "huur": 1000, "m2": 24, "type": "studio", "plaats": "Utrecht", "straat": "Burgemeester Reigerstraat", "foto": "https://resources.kamernet.nl/image/2c662586-14b5-42f0-b457-9f29a692918b", "beschikbaar_per": "2026-11-25", "fotos": ["https://resources.kamernet.nl/image/451413c7-500f-4c58-a5e4-f48c6453ff4d", "https://resources.kamernet.nl/image/be1c667a-6aee-4ff2-ba9a-33dd54a89920", "https://resources.kamernet.nl/image/9d4ab5d1-ae69-477b-a8e1-a1cde7fc0d4d"], "omschrijving": "Nette studio per direct beschikbaar nabij Wilhelminapark! Deze ruime studio ligt in de populaire wijk Utrecht-Oost nabij het Wilhelminapark op loopafstand van de gezellige binnenstad van Utrecht. Deze woonruimte van ca. 24m2 is gelegen op de 1e verdieping en is bestemd voor max. 2 studenten (ook PhD). Alle winkels voor de dagelijkse boodschappen, OV verbindingen en Stations zijn op loopstand aanwezig. De studio is voorzien van:Ruime woonkamer of slaapkamerGedeelde keukenruimteBadkamer voorzien van douche, toilet en vaste wastafelGedeelde hal De totale huurprijs van de woonruimte bedraagt € 115", "lat": 52.089785, "lng": 5.134929, "wijk": "Oost", "buurt": "Oudwijk", "afstand_km": 0.9, "contract": "onbepaald", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": false, "super_reden": ""}, {"id": "huurportaal:p4faf85", "bron": "Huurportaal", "titel": "Studio Appartement Surface Area: 68m2", "url": "https://huurportaal.nl/listings/studio-appartement-surface-area-68m2-p4faf85", "huur": 865, "m2": 68, "type": "studio", "plaats": "Utrecht", "straat": "Van Bijnkershoeklaan 94", "foto": "https://huurstunt.nl/rental-images-resize/52e85d84-8e3d-41e3-9555-d4788db96f52/01a2654c-35e9-7087-b5aa-be87018c7b89/01a2654c-35e9-7ca3-b5aa-be87027d321a.webp", "beschikbaar_per": "", "fotos": ["https://www.huurstunt.nl/rental-images-resize/visit/52e85d84-8e3d-41e3-9555-d4788db96f52/01a2654c-35e9-7087-b5aa-be87018c7b89/01a2654c-35e9-7d0e-b5aa-be8702cc57c6.webp"], "omschrijving": "**English below**PLEASE NOTE! This is a senior residence. De Bijnkershoek is a residential complex with 80 independent service apartments, specially designed for seniors who wish to continue living independently, with amenities within easy reach. The comple... For more information see", "lat": 52.078526, "lng": 5.0978741, "wijk": "Zuidwest", "buurt": "Transwijk-Noord", "afstand_km": 2.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T12:17:11", "voorkeur": false, "super": false, "super_reden": ""}, {"id": "directwonen:525409", "bron": "DirectWonen", "titel": "Studio Oudegracht, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/oudegracht/studio-525409", "huur": 1000, "m2": 32, "type": "studio", "plaats": "Utrecht", "straat": "Oudegracht", "foto": "https://resources.directwonen.nl/image/04a4c7fb-7b6d-4dd3-a327-0aea06ff80f3", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": 52.08971101, "lng": 5.12110288, "wijk": "Binnenstad", "buurt": "Domplein, Neude, Janskerkhof", "afstand_km": 0.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": true, "super_reden": "Binnenstad · €1000 (tot €1000) · 32 m² (minimaal 25)"}, {"id": "directwonen:525407", "bron": "DirectWonen", "titel": "Studio B. Reigerstraat, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/burgemeester-reigerstraat/studio-525407", "huur": 1000, "m2": 24, "type": "studio", "plaats": "Utrecht", "straat": "B. Reigerstraat", "foto": "https://resources.directwonen.nl/image/7ce017a7-922c-4440-8203-00114324aa8d", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": 52.08957396, "lng": 5.13550577, "wijk": "Oost", "buurt": "Oudwijk", "afstand_km": 1.0, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": false, "super_reden": ""}, {"id": "directwonen:525074", "bron": "DirectWonen", "titel": "Studio Oudkerkhof, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/oudkerkhof/studio-525074", "huur": 985, "m2": 40, "type": "studio", "plaats": "Utrecht", "straat": "Oudkerkhof", "foto": "https://resources.directwonen.nl/image/90f094c2-4c40-40ac-a9c0-1cb0104e8aa6", "beschikbaar_per": "2027-01-01", "fotos": [], "omschrijving": "", "lat": 52.09179323, "lng": 5.12099212, "wijk": "Binnenstad", "buurt": "Domplein, Neude, Janskerkhof", "afstand_km": 0.1, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": true, "super_reden": "Binnenstad · €985 (tot €1000) · 40 m² (minimaal 25)"}, {"id": "directwonen:525010", "bron": "DirectWonen", "titel": "Studio Koekoekstraat, Utrecht", "url": "https://directwonen.nl/huurwoningen-huren/utrecht/koekoekstraat/studio-525010", "huur": 892, "m2": 20, "type": "studio", "plaats": "Utrecht", "straat": "Koekoekstraat", "foto": "https://resources.directwonen.nl/image/c22eea10-d226-4645-867c-a3b17a010858", "beschikbaar_per": "2027-01-08", "fotos": [], "omschrijving": "", "lat": 52.09867234, "lng": 5.11950255, "wijk": "Noordoost", "buurt": "Vogelenbuurt", "afstand_km": 0.9, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": true, "super": false, "super_reden": ""}, {"id": "huurzone:1064584", "bron": "Huurzone", "titel": "Studio in Utrecht", "url": "https://www.huurzone.nl/huurwoningen/utrecht/utrecht/1064584", "huur": 900, "m2": 17, "type": "studio", "plaats": "Utrecht", "straat": "", "foto": "https://cdn.huurzone.nl/rentals/1064584/medium/f5aePX3NlK6V9sh9QMJFnREMCRr45IJ3ZiwT2S9K.jpg", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": null, "lng": null, "wijk": "", "buurt": "", "afstand_km": null, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T12:17:11", "voorkeur": false, "super": false, "super_reden": ""}, {"id": "huurzone:1664306", "bron": "Huurzone", "titel": "Studio in Utrecht", "url": "https://www.huurzone.nl/huurwoningen/utrecht/utrecht/1664306", "huur": 989, "m2": 16, "type": "studio", "plaats": "Utrecht", "straat": "", "foto": "", "beschikbaar_per": "", "fotos": [], "omschrijving": "", "lat": null, "lng": null, "wijk": "", "buurt": "", "afstand_km": null, "contract": "onbekend", "contract_maanden": null, "eerst": "2026-12-17T13:14:55", "voorkeur": false, "super": false, "super_reden": ""}];
-const NU = new Date("2026-12-17T13:54:00");
+const NU = new Date("2026-12-17T14:01:36");
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const veilig = u => /^https?:\/\//.test(u || "") ? u : "#";
@@ -329,22 +385,47 @@ function toon(naam, stil){
   if (location.hash !== "#" + naam) history.replaceState(null, "", location.pathname + location.search + "#" + naam);
 }
 
-// --- pop-up bij binnenkomst --------------------------------------------------
+// --- pop-up bij binnenkomst: het kuiken komt uit het ei en vertelt wat er nieuw is ---
+const KUIKEN_TEKST = "Mede Piep, ik heb hier een mooi overzicht voor je.";
+const PIEPJES = ["Piep piep!", "Snel reageren hè, Piep.", "Ik heb er mijn hele snavel in gestoken.", "Hup, kijken!", "Niet treuzelen, de goede zijn zo weg.", "Piep! Dat kriebelt."];
+const rustig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let uitgekomen = false, typer = null, wekker = null, piepNr = 0;
+function zeg(tekst){
+  const d = el("wolk-tekst"); clearInterval(typer);
+  if (rustig) { d.textContent = tekst; return; }
+  d.textContent = ""; let i = 0;
+  typer = setInterval(() => { d.textContent = tekst.slice(0, ++i); if (i >= tekst.length) clearInterval(typer); }, 24);
+}
+function boodschap(){
+  const lijst = WONINGEN.filter(w => NIEUW.has(w.id)), supers = lijst.filter(w => w.super).length;
+  if (!lijst.length) return "Mede Piep, vandaag niks nieuws. Het overzicht staat voor je klaar.";
+  return KUIKEN_TEKST + " " + (lijst.length === 1 ? "Er is 1 nieuwe plek" : "Er zijn " + lijst.length + " nieuwe plekken") + (supers ? ", waarvan " + meervoud(supers, "supermatch", "supermatches") : "") + "!";
+}
+function komUit(){
+  if (uitgekomen) return;
+  uitgekomen = true; clearTimeout(wekker);
+  el("nest").classList.add("uit"); el("nest").setAttribute("aria-label", "Het kuiken"); el("tik").textContent = "";
+  setTimeout(() => { el("wolk").classList.add("zichtbaar"); zeg(boodschap()); el(NIEUW.size ? "pop-bekijk" : "pop-later").focus(); }, rustig ? 0 : 600);
+}
+el("nest").addEventListener("click", () => {
+  if (!uitgekomen) { komUit(); return; }
+  const n = el("nest"); n.classList.remove("hup"); void n.offsetWidth; n.classList.add("hup");
+  zeg(PIEPJES[piepNr++ % PIEPJES.length]);
+});
 function toonPop(){
-  const lijst = WONINGEN.filter(w => NIEUW.has(w.id)).sort(sorteerders.beste);
-  const supers = lijst.filter(w => w.super).length;
-  el("pop-kop").textContent = meervoud(lijst.length, "nieuwe plek gevonden", "nieuwe plekken gevonden");
-  el("pop-sub").innerHTML = supers ? `Waarvan <span class="ster">★ ${meervoud(supers, "supermatch", "supermatches")}</span>: alles klopt.` : "Dit is erbij gekomen sinds je vorige bezoek.";
-  const top = lijst.slice(0, 4);
-  el("pop-lijst").innerHTML = top.map(w => {
-    const f = fotosVan(w)[0];
-    return `<li>${f ? `<img src="${esc(encodeURI(veilig(maat(f, 200, 150))))}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<div><b>${w.super ? '<span class="ster">★ </span>' : ""}${euro(w.huur)} · ${w.m2 ? w.m2 + " m²" : "m² onbekend"}</b><span>${esc([w.wijk || w.titel, km(w)].filter(Boolean).join(" · "))}</span></div></li>`;
-  }).join("") + (lijst.length > top.length ? `<li><div><span>en nog ${lijst.length - top.length} andere</span></div></li>` : "");
   const pop = el("pop");
+  uitgekomen = false; clearInterval(typer); clearTimeout(wekker);
+  el("nest").classList.remove("uit", "hup"); el("wolk").classList.remove("zichtbaar"); el("wolk-tekst").textContent = "";
+  el("tik").textContent = "Tik op het ei"; el("nest").setAttribute("aria-label", "Tik op het ei");
+  el("pop-bekijk").hidden = !NIEUW.size;
   el("pop-bekijk").onclick = () => { pop.close(); toon("nieuw"); };
   el("pop-later").onclick = () => { pop.close(); };
-  if (pop.showModal) pop.showModal(); else toon("nieuw");
+  if (!pop.showModal) { if (NIEUW.size) toon("nieuw"); return; }
+  pop.showModal();
+  wekker = setTimeout(komUit, 2200);   // komt vanzelf uit als er niet getikt wordt
 }
+el("pop").addEventListener("close", () => { clearTimeout(wekker); clearInterval(typer); });
+el("mascotte").addEventListener("click", toonPop);
 
 toon(location.hash === "#nieuw" && NIEUW.size ? "nieuw" : "overzicht", true);
 if (NIEUW.size && location.hash !== "#nieuw") toonPop();
