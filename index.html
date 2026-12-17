@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
 <title>Woningzoeker van Hugo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -22,7 +21,8 @@ select{font:inherit;font-size:14px;color:var(--inkt);background:var(--kaart);bor
 .rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .kaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
 .kaart:hover,.kaart:focus-visible{border-color:var(--accent);outline:none}
-.foto{aspect-ratio:16/10;background:var(--lijn) center/cover no-repeat;position:relative}
+.foto{aspect-ratio:16/10;background:var(--lijn);position:relative;overflow:hidden}
+.foto img{display:block;width:100%;height:100%;object-fit:cover}
 .label{position:absolute;top:10px;left:10px;background:var(--nieuw);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
 .tekst{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
 .prijs{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -83,7 +83,7 @@ function tekenKaart(lijst){
   const metPlek = lijst.filter(w => w.lat && w.lng);
   metPlek.forEach(w => {
     const icoon = L.divIcon({className:"", html:`<div class="punt${w.voorkeur ? " vk" : ""}" style="width:18px;height:18px"></div>`, iconSize:[18,18], iconAnchor:[9,9]});
-    const foto = w.foto ? `<img src="${esc(encodeURI(veiligeUrl(w.foto)))}" alt="">` : "";
+    const foto = w.foto ? `<img src="${esc(encodeURI(veiligeUrl(w.foto)))}" alt="" referrerpolicy="no-referrer">` : "";
     L.marker([w.lat, w.lng], {icon:icoon, title:w.titel}).addTo(laag)
       .bindPopup(`${foto}<b>€${w.huur.toLocaleString("nl-NL")}</b> · ${w.m2 ? w.m2+" m²" : "m² onbekend"}<br>${esc(w.wijk || w.titel)}<br><a href="${esc(veiligeUrl(w.url))}" target="_blank" rel="noopener noreferrer">Bekijk en reageer</a>`)
       .on("click", () => { document.querySelectorAll(".kaart.actief").forEach(k => k.classList.remove("actief")); const k = document.getElementById("w-"+w.id); if (k) k.classList.add("actief"); });
@@ -103,10 +103,10 @@ function teken(){
   el("rooster").innerHTML = lijst.map(w => {
     const nieuw = isNieuw(w);
     const ken = [w.type.charAt(0).toUpperCase()+w.type.slice(1), w.m2 ? w.m2+" m²" : "m² onbekend", "via "+w.bron].join(" · ");
-    const foto = w.foto ? ` style="background-image:url('${esc(encodeURI(veiligeUrl(w.foto)))}')"` : "";
+    const foto = w.foto ? `<img src="${esc(encodeURI(veiligeUrl(w.foto)))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "";
     const plek = [w.wijk, w.buurt].filter(Boolean).join(" · ");
     return `<a class="kaart" id="w-${esc(w.id)}" href="${esc(veiligeUrl(w.url))}" target="_blank" rel="noopener noreferrer">
-      <div class="foto"${foto}>${nieuw ? '<span class="label">Nieuw</span>' : ""}</div>
+      <div class="foto">${foto}${nieuw ? '<span class="label">Nieuw</span>' : ""}</div>
       <div class="tekst"><div class="prijs">€${w.huur.toLocaleString("nl-NL")} <small>per maand</small></div>
       ${w.voorkeur ? '<span class="voorkeur">Voorkeurswijk</span>' : ""}<div class="titel">${esc(w.titel)}</div>${plek ? `<div class="plek">${esc(plek)}</div>` : ""}<div class="ken">${esc(ken)}</div>
       <div class="knop">Bekijk en reageer →</div></div></a>`;
