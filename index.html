@@ -74,7 +74,7 @@ if (new URLSearchParams(location.search).get("nieuw") && aantalNieuw) el("nieuw"
 let kaart = null, laag = null;
 if (window.L) {
   kaart = L.map("kaart", {scrollWheelZoom:false}).setView([52.0907, 5.1214], 12);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(kaart);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {maxZoom:19, subdomains:"abcd", attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(kaart);
   laag = L.layerGroup().addTo(kaart);
 } else { el("kaart").style.display = "none"; }
 function tekenKaart(lijst){
